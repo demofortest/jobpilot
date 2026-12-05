@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: jobpilot
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: JOBPILOT_SECURE_COOKIE
+        value: "true"
