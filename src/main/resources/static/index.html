@@ -4,82 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1020">
-  <title>JobPilot · Application workspace</title>
+  <title>JobPilot · Find open roles</title>
   <link rel="stylesheet" href="/styles.css">
-  <script src="/dashboard.js" defer></script>
+  <link rel="stylesheet" href="/vacancies.css">
+  <script src="/vacancies.js" defer></script>
+  <script src="/career-boost.js" defer></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>JobPilot</span></a>
-    <nav aria-label="Dashboard sections">
-      <a href="#overview" aria-current="location"><span aria-hidden="true">◈</span> Overview</a>
-      <a href="#jobs"><span aria-hidden="true">▤</span> Job inbox</a>
-      <a href="#agent"><span aria-hidden="true">✦</span> Agent studio</a>
-      <a href="#tracker"><span aria-hidden="true">◷</span> Run history</a>
-    </nav>
-    <div class="connection"><span class="signal"></span><span id="provider-status">Checking model connection…</span></div>
-  </aside>
-  <main id="overview">
-    <header class="topbar"><span>Workspace <span class="slash" aria-hidden="true">/</span> <strong>Overview</strong></span><a href="#tracker">View run history <span aria-hidden="true">↗</span></a></header>
-    <div class="content">
-      <section class="hero">
-        <div class="hero-copy">
-          <h1>Your next role,<br><em>in focus.</em></h1>
-          <p>Explore openings, see why they fit, and prepare an application you can review before submitting.</p>
-          <a class="button" href="#agent">Open agent studio <span aria-hidden="true">↗</span></a>
+<body class="vacancy-page">
+  <header class="vacancy-nav"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">↗</span> JobPilot</a><nav aria-label="Main navigation"><a href="#discover">Discover jobs</a><a href="#career-dna">My Career DNA</a><a href="/agent-studio.html">AI Career Copilot</a><a href="#saved-jobs">Saved jobs</a><a href="#career-boost">Career Boost</a></nav></header>
+  <main class="vacancy-main">
+    <section class="search-hero" id="discover" aria-labelledby="vacancy-title">
+      <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+      <h1 id="vacancy-title">Your potential.<br>Your next opportunity.</h1>
+      <p>Find openings across company career sites and compare skill, experience, and location requirements.</p>
+      <section class="resume-search" aria-labelledby="resume-title">
+        <div>
+          <h2 id="resume-title">Search from your résumé</h2>
+          <p class="muted">Upload a PDF or TXT up to 2 MB. JobPilot detects skills and experience and searches automatically. You can edit the detected filters below.</p>
         </div>
-        <div class="radar" aria-hidden="true"><div class="radar-grid"></div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="radar-core">✦</span><i></i><i></i><i></i></div>
+        <label for="vacancy-resume" class="resume-pick">Upload résumé
+          <input id="vacancy-resume" type="file" accept=".pdf,.txt" aria-describedby="resume-status">
+        </label>
+        <p id="resume-status" role="status"></p>
       </section>
-
-      <dl class="metrics">
-        <div><dt>Jobs in inbox</dt><dd id="job-count">—</dd></div>
-        <div><dt>Recent runs</dt><dd id="run-count">—</dd></div>
-        <div><dt>Latest run status</dt><dd id="latest-status" class="metric-status">—</dd></div>
-      </dl>
-
-      <div class="workspace">
-        <section id="jobs" class="panel">
-          <header class="panel-head"><span class="section-icon teal" aria-hidden="true">▤</span><div><h2>Job inbox</h2><p>Browse sample roles or add your own posting.</p></div></header>
-          <div id="job-list" class="job-list" aria-busy="true"></div>
-          <details class="add-posting">
-            <summary>Add a job posting</summary>
-            <form id="job-form">
-              <label>Title <input name="title" maxlength="160" required></label>
-              <label>Company <input name="company" maxlength="100" required></label>
-              <label>Application URL <input name="url" type="url" maxlength="2048" placeholder="https://"></label>
-              <label>Description <textarea name="description" maxlength="6500" rows="4" required></textarea></label>
-              <label class="check"><input type="checkbox" name="remote"> Remote</label>
-              <button type="submit">Add posting</button>
-            </form>
-          </details>
-        </section>
-        <section id="agent" class="panel">
-          <header class="panel-head"><span class="section-icon purple" aria-hidden="true">✦</span><div><h2>Agent studio</h2><p>Set a goal and see the tools the agent uses.</p></div></header>
-          <form id="agent-form">
-            <label>Goal <textarea name="goal" maxlength="600" rows="3" required>Find a remote AI application engineering role for a Java backend engineer and draft an application.</textarea></label>
-            <div class="resume-upload">
-              <div><strong>Upload résumé</strong><p class="muted" id="resume-formats">PDF or TXT · up to 2 MB</p></div>
-              <label class="file-button secondary" for="resume-file">Choose file</label>
-              <input class="file-input" id="resume-file" type="file" accept=".pdf,.txt" aria-label="Upload résumé" aria-describedby="resume-formats">
-            </div>
-            <p class="muted upload-feedback" id="upload-status" role="status"></p>
-            <label>Résumé evidence <textarea name="resume" maxlength="4200" rows="4" required></textarea></label>
-            <div class="actions">
-              <button type="button" id="replay">Replay sample <span aria-hidden="true">▶</span></button>
-              <button type="submit" class="secondary" id="live" disabled>Run live agent</button>
-            </div>
-            <p class="muted" id="agent-hint">Checking live run availability…</p>
-          </form>
-        </section>
+      <h2 class="manual-heading">Custom search</h2>
+      <form id="vacancy-search">
+        <label>Skills <input name="skills" type="search" placeholder="e.g. Spring Boot, Java, Angular" maxlength="240" aria-describedby="skill-note"></label>
+        <label>Job title <input name="role" type="search" placeholder="Optional" maxlength="80"></label>
+        <label>Years of experience <input name="years" type="number" min="0" max="60" step="any" placeholder="Optional"></label>
+        <label>Location <input name="location" type="search" placeholder="e.g. India, Pune, Remote" maxlength="80"></label>
+        <label>Work preference <select name="workMode"><option value="">Any arrangement</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select></label>
+        <label class="check skill-check"><input name="allSkills" type="checkbox"> Require every skill</label>
+        <div class="search-actions"><button type="submit">Find vacancies <span aria-hidden="true">↗</span></button><button type="reset" class="quiet-button">Reset</button></div>
+      </form>
+      <p class="source-note" id="skill-note">Separate skills with commas. When skills are entered, the title helps rank matches. An experience filter shows only postings with a stated requirement that includes your years.</p>
+      <p class="source-note">Search employer career feeds and remote job boards together. Enter <strong>India or worldwide</strong> to include India-based jobs and remote openings advertised worldwide.</p>
+    </section>
+    <section id="career-dna" class="career-dna" aria-labelledby="dna-heading">
+      <div><p class="eyebrow">YOUR PROFILE, FROM YOUR RÉSUMÉ</p><h2 id="dna-heading">My Career DNA</h2><p id="dna-empty" class="muted">Upload a résumé to build a local profile snapshot. Your document stays in this browser flow.</p><p class="muted">Resume mentions are not verified proficiency.</p></div>
+      <div class="dna-group"><h3>Skills found</h3><div id="dna-skills" class="matched-skills"></div></div>
+      <div class="dna-group"><h3>Potential roles to review</h3><div id="dna-roles" class="matched-skills"></div></div>
+      <div class="dna-group"><h3>Industry signals</h3><div id="dna-industries" class="matched-skills"></div></div>
+      <div class="dna-evidence"><div><h3>Education</h3><ul id="dna-education"></ul></div><div><h3>Certifications</h3><ul id="dna-certifications"></ul></div></div>
+      <p id="dna-experience" class="muted"></p>
+    </section>
+    <section id="saved-jobs" class="saved-jobs" aria-labelledby="saved-heading">
+      <div class="saved-head"><div><p class="eyebrow">KEEP THE ROLES YOU LIKE</p><h2 id="saved-heading">Saved jobs <span id="saved-count" class="muted"></span></h2></div><p id="saved-status" class="muted" role="status"></p></div>
+      <div id="saved-list" class="saved-list"><p class="muted">Loading your saved jobs…</p></div>
+    </section>
+    <section id="career-boost" class="career-boost" aria-labelledby="boost-heading">
+      <div class="career-boost-copy"><p class="eyebrow">SOUNDTRACK TO YOUR SUCCESS</p><h2 id="boost-heading">Career Boost</h2><p class="muted">Play official YouTube music here, then keep searching while it plays. The player stays in this section and never floats over your jobs.</p></div>
+      <div class="career-boost-controls">
+        <label for="career-boost-track">Choose a song <select id="career-boost-track"></select></label>
+        <div class="career-boost-actions"><button type="button" class="boost-open" id="career-boost-play">Play here <span aria-hidden="true">♫</span></button><button type="button" class="secondary" id="career-boost-pause" disabled>Pause</button></div>
       </div>
-
-      <p id="notice" role="status" class="notice"></p>
-      <section id="tracker" class="panel tracker">
-        <header class="panel-head"><span class="section-icon blue" aria-hidden="true">◷</span><div><h2>Run history & application tracker</h2><p>Inspect tool results, review your draft, and record what happens next.</p></div></header>
-        <label>Run <select id="run-list"><option value="">Select a run</option></select></label>
-        <div id="run-view"><p class="empty">Select a run or replay the sample to see its tool trace and draft here.</p></div>
-      </section>
-    </div>
+      <p id="career-boost-status" class="muted" role="status" aria-live="polite">Choose a song and press Play here. The YouTube player loads only when you start playback.</p>
+      <div id="career-boost-player" class="boost-player" aria-label="YouTube music player" hidden><div id="career-boost-player-frame"></div></div>
+    </section>
+    <section class="vacancy-results" aria-label="Search results">
+      <div class="result-toolbar">
+        <p id="vacancy-status" role="status">Add any filters to narrow results, or leave them blank to browse all connected openings.</p>
+        <div class="result-filters"><label id="company-control" hidden>Company <select id="company-filter"><option value="">All companies</option></select></label><label id="sort-control" hidden>Sort <select id="sort-order"><option value="relevance">Best match</option><option value="company">Company A–Z</option><option value="title">Role A–Z</option></select></label></div>
+      </div>
+      <details id="vacancy-coverage" class="source-note" hidden>
+        <summary id="vacancy-coverage-summary">Sources checked</summary>
+        <ul id="vacancy-coverage-list"></ul>
+        <p>Results cover the feeds listed here. Remote feeds may publish only recent openings.</p>
+      </details>
+      <div id="vacancy-list"></div>
+      <nav id="vacancy-pages" class="vacancy-pages" aria-label="Vacancy result pages" hidden></nav>
+    </section>
   </main>
 </body>
 </html>

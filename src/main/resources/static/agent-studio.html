@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1020">
+  <title>JobPilot · Application workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>JobPilot</span></a>
+    <nav aria-label="Dashboard sections">
+      <a href="#overview" aria-current="location"><span aria-hidden="true">◈</span> Overview</a>
+      <a href="#jobs"><span aria-hidden="true">▤</span> Job inbox</a>
+      <a href="#agent"><span aria-hidden="true">✦</span> Agent studio</a>
+      <a href="#tracker"><span aria-hidden="true">◷</span> Run history</a>
+      <a href="/#career-boost"><span aria-hidden="true">♫</span> Career Boost</a>
+    </nav>
+    <div class="connection"><span class="signal"></span><span id="provider-status">Checking model connection…</span></div>
+  </aside>
+  <main id="overview">
+    <header class="topbar"><span>Workspace <span class="slash" aria-hidden="true">/</span> <strong>Overview</strong></span><a href="#tracker">View run history <span aria-hidden="true">↗</span></a></header>
+    <div class="content">
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Your next role,<br><em>in focus.</em></h1>
+          <p>Explore openings, see why they fit, and prepare an application you can review before submitting.</p>
+          <div class="actions">
+            <button type="button" id="hero-replay">Try sample run <span aria-hidden="true">▶</span></button>
+            <a class="studio-link" href="#agent">Open Agent Studio</a>
+          </div>
+          <p class="demo-note">The sample uses fictional jobs and résumé evidence.</p>
+        </div>
+        <div class="radar" aria-hidden="true"><div class="radar-grid"></div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="radar-core">✦</span><i></i><i></i><i></i></div>
+      </section>
+
+      <dl class="metrics">
+        <div><dt>Jobs in inbox</dt><dd id="job-count">—</dd></div>
+        <div><dt>Recent runs</dt><dd id="run-count">—</dd></div>
+        <div><dt>Latest run status</dt><dd id="latest-status" class="metric-status">—</dd></div>
+      </dl>
+
+      <div class="workspace">
+        <section id="jobs" class="panel">
+          <header class="panel-head"><span class="section-icon teal" aria-hidden="true">▤</span><div><h2>Job inbox</h2><p>Browse sample roles or add your own posting.</p></div></header>
+          <div class="job-filters">
+            <label>Search jobs <input id="job-search" type="search" placeholder="Title, company, or skill"></label>
+            <label class="check"><input id="remote-filter" type="checkbox"> Remote only</label>
+          </div>
+          <details class="add-posting import-board">
+            <summary>Import from Greenhouse</summary>
+            <form id="board-form">
+              <label>Board ID <input name="board" maxlength="80" value="cloudflare" required></label>
+              <label>Company <input name="company" maxlength="100" value="Cloudflare" required></label>
+              <label>Keyword <input name="keyword" maxlength="80" value="Engineer" required></label>
+              <button type="submit">Import up to 30 jobs</button>
+            </form>
+          </details>
+          <div id="job-list" class="job-list" aria-busy="true"></div>
+          <details class="add-posting">
+            <summary>Add a job posting</summary>
+            <form id="job-form">
+              <label>Title <input name="title" maxlength="160" required></label>
+              <label>Company <input name="company" maxlength="100" required></label>
+              <label>Application URL <input name="url" type="url" maxlength="2048" placeholder="https://"></label>
+              <label>Description <textarea name="description" maxlength="6500" rows="4" required></textarea></label>
+              <label class="check"><input type="checkbox" name="remote"> Remote</label>
+              <button type="submit">Add posting</button>
+            </form>
+          </details>
+        </section>
+        <section id="agent" class="panel">
+          <header class="panel-head"><span class="section-icon purple" aria-hidden="true">✦</span><div><h2>Agent studio</h2><p>Set a goal and see the tools the agent uses.</p></div></header>
+          <form id="agent-form">
+            <fieldset class="mission-picker"><legend>Start with a career mission</legend>
+              <button type="button" data-mission="Analyse my résumé for this job. Compare my experience with the role, identify supported strengths and gaps, and suggest next steps.">Analyse résumé for a job</button>
+              <button type="button" data-mission="Identify my skill gaps for a suitable next role. Use evidence from my résumé and explain which requirements are supported or unclear.">Identify skill gaps</button>
+              <button type="button" data-mission="Prepare me for an upcoming interview. Create focused questions and preparation priorities based on my experience and the target role.">Prepare for interview</button>
+              <button type="button" data-mission="Create a practical seven-day interview preparation plan based on my experience and target role.">Seven-day prep plan</button>
+              <button type="button" data-mission="Suggest improvements to my résumé using only experience and evidence it actually contains.">Improve my résumé</button>
+              <button type="button" data-mission="Draft a personalized cover letter grounded in my résumé and a relevant target role. Cite résumé evidence for claims.">Draft cover letter</button>
+              <button type="button" data-mission="Recommend suitable career growth opportunities based on my skills, experience and evidence.">Explore career paths</button>
+              <button type="button" data-mission="Create a focused learning roadmap for the next role that best fits my experience.">Build a learning roadmap</button>
+            </fieldset>
+            <label>Goal <textarea name="goal" maxlength="600" rows="3" required>Find a remote AI application engineering role for a Java backend engineer and draft an application.</textarea></label>
+            <div class="resume-upload">
+              <div><strong>Upload résumé</strong><p class="muted" id="resume-formats">PDF or TXT · up to 2 MB</p></div>
+              <label class="file-button secondary" for="resume-file">Choose file</label>
+              <input class="file-input" id="resume-file" type="file" accept=".pdf,.txt" aria-label="Upload résumé" aria-describedby="resume-formats">
+            </div>
+            <p class="muted upload-feedback" id="upload-status" role="status"></p>
+            <label>Résumé evidence <textarea name="resume" maxlength="12000" rows="4" required></textarea></label>
+            <div class="actions">
+              <button type="submit" id="live" disabled>Run live agent</button>
+              <button type="button" class="secondary" id="replay">Replay fictional sample</button>
+            </div>
+            <p class="muted" id="agent-hint">Checking live run availability…</p>
+          </form>
+        </section>
+      </div>
+
+      <p id="notice" role="status" class="notice"></p>
+      <section id="tracker" class="panel tracker">
+        <header class="panel-head"><span class="section-icon blue" aria-hidden="true">◷</span><div><h2>Run history & application tracker</h2><p>Inspect tool results, review your draft, and record what happens next. History is tied to this browser.</p></div></header>
+        <label>Run <select id="run-list"><option value="">Select a run</option></select></label>
+        <div id="run-view"><p class="empty">Select a run or replay the sample to see its tool trace and draft here.</p></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

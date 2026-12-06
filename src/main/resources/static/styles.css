@@ -143,3 +143,36 @@ summary { color: var(--violet); font-size: .81rem; font-weight: 650; }
 .resume-upload:focus-within .file-button { outline: 2px solid var(--teal); outline-offset: 3px; }
 .upload-feedback:empty { display: none; }
 .upload-feedback[data-error] { color: #ffb0c6; }
+
+.hero .demo-note { font-size: .79rem; margin: 10px 0 0; }
+.studio-link { color: #e4dcff; font-size: .86rem; text-underline-offset: .22em; }
+.studio-link:hover, .job-link:hover { text-decoration: underline; }
+.job-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.job-filters label:first-child { flex: 1; min-width: min(100%, 160px); }
+.job-filters .check { min-height: 42px; }
+.import-board { margin: 12px 0; }
+.job-link { display: inline-block; margin-top: 7px; color: var(--violet); font-size: .8rem; }
+.job-meta { margin-top: 6px; }
+/* Career Boost plays inline in its section; it never overlays the job search. */
+.fit-explanation { margin-top: 13px; padding: 11px 13px; border: 1px solid #34415e; border-radius: 10px; background: #11182a; }
+.fit-explanation summary { color: #c1b1ff; cursor: pointer; font-weight: 700; }
+.fit-explanation ul { margin: 9px 0 0; padding-left: 21px; color: #d7dcee; font-size: .86rem; line-height: 1.55; }
+.fit-explanation li + li { margin-top: 5px; }
+.career-boost { margin: 18px 0 0; padding: 20px 22px; border: 1px solid #40516c; border-radius: 15px; background: linear-gradient(110deg, #15233a, #171a30); display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .9fr); align-items: center; gap: 18px; scroll-margin-top: 18px; }
+.career-boost h2 { margin: 4px 0; }
+.career-boost-copy p { margin: 0; }
+.boost-open, .boost-floating { background: #b6a0ff; color: #17132b; border: 1px solid #c8baff; font-weight: 750; }
+.career-boost-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 9px; }
+.career-boost-controls label { min-width: 0; }
+.career-boost-controls select { min-width: 0; }
+.career-boost-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.career-boost-controls .muted { margin: 0; }
+.career-boost > #career-boost-status, .career-boost > .boost-player { grid-column: 1 / -1; }
+.boost-player { width: min(100%, 480px); min-height: 200px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #080b13; }
+.boost-player[hidden] { display: none; }
+.boost-player > div, .boost-player iframe { display: block; width: 100%; height: 100%; min-height: 200px; border: 0; }
+.mission-picker { margin: 0 0 15px; padding: 12px; border: 1px solid #343d59; border-radius: 11px; display: flex; flex-wrap: wrap; gap: 7px; }
+.mission-picker legend { padding: 0 5px; color: #b6a0ff; font-weight: 700; }
+.mission-picker button { min-height: 34px; padding: 6px 10px; color: #e4e8f6; background: #202843; border: 1px solid #3c496a; font-size: .78rem; }
+.mission-picker button:focus-visible { outline: 2px solid #65ddc5; outline-offset: 2px; }
+@media (max-width: 625px) { .career-boost { grid-template-columns: 1fr; } .career-boost-controls { grid-template-columns: 1fr; } }
