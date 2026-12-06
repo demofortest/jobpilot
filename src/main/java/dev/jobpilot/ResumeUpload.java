@@ -18,10 +18,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 class ResumeUpload {
-    private static final int MAX_EVIDENCE_LENGTH = 4200;
+    static final int MAX_EVIDENCE_LENGTH = 12000;
 
     @PostMapping("/api/resume/extract")
-    ResponseEntity<Map<String, Object>> extract(@RequestParam("file") MultipartFile file) {
+    ResponseEntity<Map<String, Object>> extract(@RequestParam("file") MultipartFile file,
+                                               @RequestParam(defaultValue = "false") boolean profile) {
         String filename = file.getOriginalFilename();
         String extension = filename == null ? "" : filename.toLowerCase(Locale.ROOT);
         if (!extension.endsWith(".pdf") && !extension.endsWith(".txt")) {
@@ -50,6 +51,18 @@ class ResumeUpload {
             int end = MAX_EVIDENCE_LENGTH;
             if (Character.isHighSurrogate(text.charAt(end - 1))) end--;
             text = text.substring(0, end);
+        }
+        if (profile) {
+            ResumeProfile extracted = ResumeProfile.from(text);
+            Map<String, Object> data = new java.util.LinkedHashMap<>();
+            data.put("skills", extracted.skills());
+            data.put("years", extracted.years());
+            data.put("roles", extracted.roles());
+            data.put("industries", extracted.industries());
+            data.put("education", extracted.education());
+            data.put("certifications", extracted.certifications());
+            data.put("truncated", truncated);
+            return ResponseEntity.ok(data);
         }
         return ResponseEntity.ok(Map.of("text", text, "truncated", truncated));
     }

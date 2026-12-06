@@ -2,6 +2,8 @@ package dev.jobpilot;
 
 import jakarta.annotation.PostConstruct;
 import java.util.List;
+import java.util.Locale;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -36,14 +38,70 @@ class Store {
 
     List<Map<String, Object>> jobs(String owner) {
         return db.queryForList("""
-            SELECT id,title,company,remote,description,url FROM jobs
-            WHERE owner IS NULL OR owner=? ORDER BY company,title LIMIT 100
+            SELECT j.id,j.title,j.company,j.remote,j.description,j.url,s.board,s.location,s.refreshed_at FROM jobs j
+            LEFT JOIN job_sources s ON s.job_id=j.id
+            WHERE j.owner IS NULL OR j.owner=? ORDER BY j.company,j.title LIMIT 100
             """, owner);
     }
 
     void addJob(String owner, String title, String company, boolean remote, String description, String url) {
         db.update("INSERT INTO jobs(id,owner,title,company,remote,description,url) VALUES (?,?,?,?,?,?,?)",
             UUID.randomUUID().toString(), owner, title, company, remote, description, url);
+    }
+
+    List<Map<String, Object>> savedVacancies(String owner) {
+        return db.queryForList("""
+            SELECT id,url,title,company,location,source,experience_range AS "experienceRange",saved_at AS "savedAt"
+            FROM saved_vacancies WHERE owner=? ORDER BY saved_at DESC
+            """, owner);
+    }
+
+    Map<String, Object> saveVacancy(String owner, String url, String title, String company, String location,
+                                    String source, String experienceRange) {
+        String id = UUID.nameUUIDFromBytes((owner + "/" + url).getBytes(StandardCharsets.UTF_8)).toString();
+        int updated = db.update("""
+            UPDATE saved_vacancies SET title=?,company=?,location=?,source=?,experience_range=?,saved_at=CURRENT_TIMESTAMP
+            WHERE owner=? AND url=?
+            """, title, company, location, source, experienceRange, owner, url);
+        if (updated == 0) db.update("""
+            INSERT INTO saved_vacancies(id,owner,url,title,company,location,source,experience_range)
+            VALUES (?,?,?,?,?,?,?,?)
+            """, id, owner, url, title, company, location, source, experienceRange);
+        return db.queryForMap("""
+            SELECT id,url,title,company,location,source,experience_range AS "experienceRange",saved_at AS "savedAt"
+            FROM saved_vacancies WHERE id=? AND owner=?
+            """, id, owner);
+    }
+
+    void deleteSavedVacancy(String owner, String id) {
+        int removed = db.update("DELETE FROM saved_vacancies WHERE owner=? AND id=?", owner, id);
+        if (removed == 0) throw new ResponseStatusException(NOT_FOUND, "Saved vacancy not found.");
+    }
+
+    record BoardJob(String externalId, String title, String location, String description, String url) {}
+
+    @Transactional
+    public synchronized void importBoard(String owner, String board, String company, List<BoardJob> jobs) {
+        for (BoardJob job : jobs) {
+            String id = UUID.nameUUIDFromBytes((owner + "/" + board + "/" + job.externalId()).getBytes(StandardCharsets.UTF_8)).toString();
+            String title = bound(job.title(), 160);
+            boolean remote = job.location().toLowerCase(Locale.ROOT).contains("remote");
+            String description = bound(job.description(), 6500);
+            int updated = db.update("UPDATE jobs SET title=?,company=?,remote=?,description=?,url=? WHERE id=?",
+                title, company, remote, description, job.url(), id);
+            if (updated == 0) {
+                db.update("INSERT INTO jobs(id,owner,title,company,remote,description,url) VALUES (?,?,?,?,?,?,?)",
+                    id, owner, title, company, remote, description, job.url());
+                db.update("INSERT INTO job_sources(job_id,board,location) VALUES (?,?,?)", id, board, bound(job.location(), 500));
+            } else {
+                db.update("UPDATE job_sources SET location=?,refreshed_at=CURRENT_TIMESTAMP WHERE job_id=?",
+                    bound(job.location(), 500), id);
+            }
+        }
+    }
+
+    private static String bound(String value, int max) {
+        return value.substring(0, Math.min(value.length(), max));
     }
 
     Map<String, Object> job(String owner, String id) {
@@ -53,8 +111,8 @@ class Store {
             """, id, owner));
     }
 
-    synchronized String start(String owner, String goal, String mode) {
-        if ("LIVE".equals(mode)) {
+    synchronized String start(String owner, String goal, String mode, boolean enforceQuota) {
+        if (enforceQuota && "LIVE".equals(mode)) {
             Integer total = db.queryForObject("""
                 SELECT COUNT(*) FROM runs WHERE mode='LIVE'
                 AND created_at >= CURRENT_DATE
@@ -107,6 +165,18 @@ class Store {
             applicationEvent(id, "DRAFT_READY");
         }
         status(id, "COMPLETE", result);
+    }
+
+    @Transactional
+    public void deleteRun(String owner, String id) {
+        Map<String, Object> run = first(db.queryForList("SELECT status FROM runs WHERE owner=? AND id=? FOR UPDATE", owner, id));
+        if (List.of("QUEUED", "RUNNING").contains(run.get("status"))) {
+            throw new ResponseStatusException(CONFLICT, "Wait for the run to finish before deleting it.");
+        }
+        db.update("DELETE FROM application_events WHERE application_id=?", id);
+        db.update("DELETE FROM applications WHERE id=?", id);
+        db.update("DELETE FROM run_events WHERE run_id=?", id);
+        db.update("DELETE FROM runs WHERE id=?", id);
     }
 
     @Transactional
